@@ -1,0 +1,32 @@
+import streamlit as st
+import pandas as pd
+from datetime import datetime
+from premaint_ai_engine import PreMaintSimAI
+
+ai_engine = PreMaintSimAI()
+
+st.set_page_config(page_title="PreMaint-Sim", layout="wide")
+st.title("🏭 PreMaint-Sim: Predictive Maintenance")
+
+if 'log' not in st.session_state:
+    st.session_state.log = pd.DataFrame(columns=['Waktu', 'Suhu', 'Bocor', 'Lokasi', 'Status'])
+
+st.sidebar.header("📥 Input Data")
+suhu = st.sidebar.number_input("Suhu (°C)", 20, 150, 75)
+bocor = st.sidebar.checkbox("Ada Kebocoran?")
+lokasi = st.sidebar.selectbox("Lokasi", ["N/A", "Seal", "Valve", "Pipa"])
+
+if st.sidebar.button("Proses Analisis"):
+    res = ai_engine.analyze(suhu, bocor, lokasi)
+    new_data = pd.DataFrame([[datetime.now(), suhu, bocor, lokasi, res]], 
+                            columns=['Waktu', 'Suhu', 'Bocor', 'Lokasi', 'Status'])
+    st.session_state.log = pd.concat([st.session_state.log, new_data], ignore_index=True)
+
+st.subheader("📊 Kondisi Mesin Saat Ini")
+if not st.session_state.log.empty:
+    latest = st.session_state.log.iloc[-1]
+    st.warning(f"**Diagnosis AI:** {latest['Status']}")
+    st.line_chart(st.session_state.log.set_index('Waktu')['Suhu'])
+    st.write(st.session_state.log)
+else:
+    st.info("Masukkan data pada panel samping untuk memulai.")

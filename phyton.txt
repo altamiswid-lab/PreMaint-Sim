@@ -1,0 +1,9 @@
+class PreMaintSimAI:
+    def analyze(self, temp, leak, loc):
+        if temp > 95:
+            return "🚨 KRITIS: Overheat terdeteksi! Matikan mesin."
+        if leak:
+            return f"⚠️ PERINGATAN: Kebocoran di {loc}. Cek tekanan."
+        if temp > 85:
+            return "🟡 ANOMALI: Suhu di atas normal. Pantau sistem pendingin."
+        return "✅ NORMAL: Mesin beroperasi dengan baik."
